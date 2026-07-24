@@ -1,19 +1,16 @@
 {
   "name": "Institutional Quant Platform",
-  "build": {
-    "dockerfile": "../Dockerfile"
-  },
-  "workspaceFolder": "/workspace",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "workspaceFolder": "/workspaces/institutional-quant-platform",
   "forwardPorts": [8000, 5555, 5432, 6379],
-  "postCreateCommand": "mkdir -p /workspace && pip install -r requirements.txt",
+  "postCreateCommand": "pip install -r requirements.txt",
   "customizations": {
     "vscode": {
       "extensions": [
         "ms-python.python",
         "ms-azuretools.vscode-docker",
         "mtxr.sqltools",
-        "redhat.vscode-yaml",
-        "charliermarsh.ruff"
+        "redhat.vscode-yaml"
       ],
       "settings": {
         "python.defaultInterpreterPath": "/usr/local/bin/python"
