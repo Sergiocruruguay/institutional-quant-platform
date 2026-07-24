@@ -1,0 +1,66 @@
+version: '3.9'
+
+services:
+  # 1. Base de Datos Relacional
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: quant_user
+      POSTGRES_PASSWORD: quant_password
+      POSTGRES_DB: quant_platform
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quant_user -d quant_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Cola de Mensajes (Redis)
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+
+  # 3. Nuestra API (FastAPI)
+  api:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # 4. El Trabajador en Segundo Plano (Celery)
+  celery_worker:
+    build: .
+    command: celery -A app.core.celery_app worker --loglevel=info --concurrency=2
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+
+  # 5. El Panel de Monitoreo (Flower) - ¡Tu recomendación!
+  flower:
+    build: .
+    command: celery -A app.core.celery_app flower --port=5555
+    ports:
+      - "5555:5555"
+    env_file:
+      - .env
+    depends_on:
+      - redis
+
+volumes:
+  postgres_data:
+  redis_data:
