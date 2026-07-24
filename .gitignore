@@ -1,0 +1,28 @@
+# Variables de entorno (Aquí vivirán tus claves secretas)
+.env
+
+# Archivos generados por Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Entornos virtuales
+venv/
+ENV/
+.venv
+
+# Archivos de pruebas y bases de datos locales
+.pytest_cache/
+*.sqlite3
+db.sqlite3
+
+# Archivos de reportes generados
+reports/
+*.pdf
+*.xlsx
+
+# Archivos de configuración de IDE
+.vscode/
+.idea/
